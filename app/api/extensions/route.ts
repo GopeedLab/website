@@ -29,6 +29,7 @@ const SORT_FIELDS = {
  *   q       - Optional search query (matches title, name, description, author)
  *   view    - "summary" omits detail fields; omitted/other values keep the legacy full response
  *
+ * Both views include the public manifest object (null until the next store sync).
  * Response:
  *   {
  *     data: Extension[],

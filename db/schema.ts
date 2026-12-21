@@ -24,6 +24,7 @@ export const extensions = sqliteTable("extensions", {
   // Commit-based cache key
   commitSha: text("commit_sha"), // last commit SHA used when fetching, for cache busting
 
+  manifest: text("manifest", { mode: "json" }).$type<Record<string, unknown>>(),
   // Extension manifest fields (from manifest.json)
   name: text("name").notNull(),
   author: text("author").notNull().default(""),
@@ -78,6 +79,7 @@ export type NewExtension = typeof extensions.$inferInsert;
 // Keep the download client's existing public API representation unchanged.
 export const extensionPublicColumns = {
   id: extensions.id,
+  manifest: extensions.manifest,
   repoFullName: extensions.repoFullName,
   repoUrl: extensions.repoUrl,
   directory: extensions.directory,
@@ -100,6 +102,7 @@ export const extensionPublicColumns = {
 // Shared by the summary API and the website cards. Do not select README here.
 export const extensionSummaryColumns = {
   id: extensions.id,
+  manifest: extensions.manifest,
   repoFullName: extensions.repoFullName,
   repoUrl: extensions.repoUrl,
   directory: extensions.directory,
