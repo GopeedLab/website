@@ -41,6 +41,10 @@ const request = (path: string, init?: RequestInit) =>
 
 test("normalizes equivalent queries and keeps legacy/summary keys separate", () => {
   const legacy = extensionCachePolicy(request("/api/extensions"));
+  assert.equal(
+    legacy && new URL(legacy.key.url).pathname,
+    "/__extension_response_cache/v2/api/extensions",
+  );
   const explicit = extensionCachePolicy(
     request(
       "/api/extensions?order=desc&page=1&limit=20&sort=installs&ignored=x",
