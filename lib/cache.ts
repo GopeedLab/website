@@ -1,6 +1,7 @@
 /**
- * Cache utilities compatible with Cloudflare Workers
- * Uses fetch cache headers for edge caching
+ * Cache utilities compatible with Cloudflare Workers.
+ * Uses optional GitHub token authentication (5,000 req/hr) with automatic
+ * fallback to unauthenticated edge-cached requests on 401/403 token errors.
  */
 
 const GITHUB_API = "https://api.github.com";
@@ -22,99 +23,105 @@ export interface GitHubRelease {
   }>;
 }
 
-interface GitHubRepo {
+export interface GitHubRepo {
   stargazers_count: number;
   forks_count: number;
   watchers_count: number;
 }
 
-/**
- * Fetch with Cloudflare-compatible caching
- * When deployed to CF Workers, this uses CF's edge cache
- * In development, uses Next.js revalidation
- */
-async function cachedFetch<T>(url: string): Promise<T> {
+async function cachedFetch<T>(url: string, githubToken?: string): Promise<T> {
+  const baseHeaders: Record<string, string> = {
+    Accept: "application/vnd.github.v3+json",
+    "User-Agent": "Gopeed-Website/1.0",
+  };
+  const token = githubToken?.trim();
+
+  if (token) {
+    const authRes = await fetch(url, {
+      headers: {
+        ...baseHeaders,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (authRes.ok) {
+      return (await authRes.json()) as T;
+    }
+    const remaining = authRes.headers.get("x-ratelimit-remaining");
+    const authErrText = (await authRes.text().catch(() => "")).slice(0, 200);
+    // Fallback to public unauthenticated fetch when token lacks org/repo access or expired
+    if (
+      authRes.status === 401 ||
+      (authRes.status === 403 && remaining !== "0")
+    ) {
+      console.warn(
+        `GitHub auth fetch ${authRes.status} for ${url} (remaining=${remaining}): ${authErrText}; retrying unauthenticated`,
+      );
+    } else {
+      throw new Error(
+        `GitHub API error: ${authRes.status} (remaining=${remaining}) ${authErrText}`,
+      );
+    }
+  }
+
   const response = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github.v3+json",
-      "User-Agent": "Gopeed-Website",
-    },
-    // Next.js cache config - works in dev and Vercel
-    next: { revalidate: CACHE_TTL },
-    // CF Workers cache config - used when deployed to CF
+    headers: baseHeaders,
     cf: {
       cacheTtl: CACHE_TTL,
       cacheEverything: true,
     },
-  });
+  } as RequestInit);
 
   if (!response.ok) {
-    throw new Error(`GitHub API error: ${response.status}`);
+    const remaining = response.headers.get("x-ratelimit-remaining");
+    const errText = (await response.text().catch(() => "")).slice(0, 200);
+    throw new Error(
+      `GitHub API error: ${response.status} (remaining=${remaining}) ${errText}`,
+    );
   }
 
-  return response.json();
+  return (await response.json()) as T;
 }
 
-/**
- * Get latest release from GitHub
- */
-export async function getLatestRelease(): Promise<GitHubRelease> {
+export async function getLatestRelease(
+  githubToken?: string,
+): Promise<GitHubRelease> {
   return cachedFetch<GitHubRelease>(
     `${GITHUB_API}/repos/GopeedLab/gopeed/releases/latest`,
+    githubToken,
   );
 }
 
-/**
- * Get a published release by its exact tag, including prereleases.
- */
-export async function getReleaseByTag(tag: string): Promise<GitHubRelease> {
+export async function getReleaseByTag(
+  tag: string,
+  githubToken?: string,
+): Promise<GitHubRelease> {
   return cachedFetch<GitHubRelease>(
     `${GITHUB_API}/repos/GopeedLab/gopeed/releases/tags/${encodeURIComponent(tag)}`,
+    githubToken,
   );
 }
 
-/**
- * Get published releases from GitHub, including prereleases.
- */
-export async function getReleases(perPage = 10): Promise<GitHubRelease[]> {
+export async function getReleases(
+  perPage = 10,
+  githubToken?: string,
+): Promise<GitHubRelease[]> {
   const normalizedPerPage = Math.min(Math.max(Math.trunc(perPage), 1), 100);
   return cachedFetch<GitHubRelease[]>(
     `${GITHUB_API}/repos/GopeedLab/gopeed/releases?per_page=${normalizedPerPage}`,
+    githubToken,
   );
 }
 
-/**
- * Get repository info including star count
- */
-export async function getRepoInfo(): Promise<GitHubRepo> {
-  return cachedFetch<GitHubRepo>(`${GITHUB_API}/repos/GopeedLab/gopeed`);
+export async function getRepoInfo(githubToken?: string): Promise<GitHubRepo> {
+  return cachedFetch<GitHubRepo>(
+    `${GITHUB_API}/repos/GopeedLab/gopeed`,
+    githubToken,
+  );
 }
 
-/**
- * Get star count formatted for display
- */
-export async function getStarCount(): Promise<string> {
-  const repo = await getRepoInfo();
-  const stars = repo.stargazers_count;
-
+export function formatStars(stars: number): string {
   if (stars >= 1000) {
     return `${(stars / 1000).toFixed(1)}k`;
   }
   return stars.toString();
-}
-
-/**
- * Get download URL for a specific asset template
- */
-export async function getDownloadUrl(template: string): Promise<string | null> {
-  const release = await getLatestRelease();
-  const version = release.tag_name;
-
-  // Replace version placeholder in template
-  const assetName = template.replace("{version}", version);
-
-  // Find matching asset
-  const asset = release.assets.find((a) => a.name === assetName);
-
-  return asset?.browser_download_url || null;
 }

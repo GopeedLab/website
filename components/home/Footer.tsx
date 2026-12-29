@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useLocale } from "@/lib/locale-context";
 
 export function Footer() {
@@ -27,12 +26,13 @@ export function Footer() {
             {/* Left: WeChat QR Code */}
             <div className="mb-6 flex w-full flex-col items-center justify-center sm:mb-0 sm:w-3/12 sm:items-start">
               <div className="w-32 overflow-hidden rounded-lg shadow-lg">
-                <Image
-                  unoptimized
+                <img
                   src="/images/wechat-qrcode.png"
                   alt="WeChat Official Account"
                   width={256}
                   height={256}
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">

@@ -1,7 +1,7 @@
 "use client";
 
-import { CodeBlock } from "fumadocs-ui/components/codeblock";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+import { CodeBlock } from "fumadocs-ui/components/codeblock";
 import type { ReactNode } from "react";
 
 interface SchemeUriBlockProps {

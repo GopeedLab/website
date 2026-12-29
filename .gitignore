@@ -5,11 +5,29 @@
 .source
 /lib/openapi/swagger.json
 /content/api-reference/
+/src/generated/
+/src/routeTree.gen.ts
+/public/robots.txt
+/public/openapi.json
+/public/favicon.ico
+/public/apple-touch-icon.png
+/public/llms.txt
+/public/llms-full.txt
+/public/llms.mdx/
+/public/api/
+/public/docs/
+/public/api-reference/
+/public/en/
+/public/zh/
+/public/zh-TW/
+/public/ru/
 
 # test & build
 /coverage
-/.next/
-/.open-next/
+/dist/
+/.output/
+/.tanstack/
+/.cloudflare/
 /.wrangler/
 /out/
 /build
@@ -27,4 +45,3 @@ yarn-error.log*
 # others
 .env*.local
 .vercel
-next-env.d.ts

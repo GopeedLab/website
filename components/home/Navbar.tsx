@@ -10,9 +10,6 @@ import {
   TagIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { type ReactNode, useEffect, useState } from "react";
 import { FaGithub as Github } from "react-icons/fa6";
@@ -79,11 +76,6 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
-
-  const headerVariants = {
-    top: { y: 0, opacity: 1 },
-    scrolled: { y: 0, opacity: 1 },
-  };
 
   const switchLocale = (newLocale: string) => {
     setLangMenuOpen(false);
@@ -210,9 +202,9 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
       );
     }
     return (
-      <Link href={item.href} className={className} onClick={onClick}>
+      <a href={item.href} className={className} onClick={onClick}>
         {t(item.labelKey)}
-      </Link>
+      </a>
     );
   };
 
@@ -257,10 +249,7 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
   };
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+    <header
       className={`left-0 right-0 z-50 transition-all duration-300 absolute top-4 md:top-4 ${
         scrolled ? "md:fixed" : "md:absolute"
       }`}
@@ -270,12 +259,8 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
           scrolled ? "md:backdrop-blur-none" : ""
         }`}
       >
-        <motion.div
-          initial="top"
-          animate={scrolled ? "scrolled" : "top"}
-          variants={headerVariants}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className={`relative flex items-center justify-between rounded-2xl w-full px-4 py-2 ${
+        <div
+          className={`relative flex items-center justify-between rounded-2xl w-full px-4 py-2 transition-all duration-300 ${
             scrolled
               ? "md:bg-white/40 md:dark:bg-black/30 md:backdrop-blur-3xl md:drop-shadow-[0_4px_24px_rgba(0,0,0,0.06)] md:border md:border-white/40 md:dark:border-white/10"
               : ""
@@ -290,10 +275,8 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
             >
               <div className="relative w-7 h-7 md:w-8 md:h-8">
                 <div className="absolute inset-0 bg-primary-500 rounded-lg blur-[8px] opacity-40" />
-                <Image
-                  unoptimized
+                <img
                   src="/images/logo.png"
-                  fill
                   alt="Logo"
                   className="absolute inset-0 w-full h-full object-cover rounded-lg"
                 />
@@ -489,17 +472,13 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
               )}
             </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Mobile Menu */}
-        <motion.div
-          initial={false}
-          animate={{
-            height: mobileMenuOpen ? "auto" : 0,
-            opacity: mobileMenuOpen ? 1 : 0,
-          }}
-          transition={{ duration: 0.2 }}
-          className="md:hidden overflow-hidden mt-2 z-10 relative"
+        <div
+          className={`md:hidden overflow-hidden mt-2 z-10 relative transition-all duration-200 ${
+            mobileMenuOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
+          }`}
         >
           <div className="w-full bg-white/40 dark:bg-black/30 backdrop-blur-3xl drop-shadow-[0_8px_32px_rgba(0,0,0,0.1)] rounded-2xl p-4 border border-white/40 dark:border-white/10">
             <div className="flex flex-col gap-4">
@@ -528,8 +507,8 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </nav>
-    </motion.header>
+    </header>
   );
 }

@@ -4,9 +4,6 @@ import { defineConfig, defineDocs } from "fumadocs-mdx/config";
 const collectionOptions = {
   docs: {
     schema: pageSchema,
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
   },
   meta: {
     schema: metaSchema,
