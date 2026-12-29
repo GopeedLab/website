@@ -61,6 +61,20 @@ export async function handleApiOrSitemapRequest(
   env: CloudflareWorkerEnv,
   ctx: ExecutionContext,
 ): Promise<Response | null> {
+  if (request.method === "HEAD") {
+    const getReq = new Request(request.url, {
+      method: "GET",
+      headers: request.headers,
+    });
+    const res = await handleApiOrSitemapRequest(getReq, url, env, ctx);
+    if (!res) return null;
+    return new Response(null, {
+      status: res.status,
+      statusText: res.statusText,
+      headers: res.headers,
+    });
+  }
+
   const { pathname } = url;
   const method = request.method;
 
