@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef } from "react";
 import { type Locale, locales } from "@/lib/i18n/config";
 import {
@@ -13,7 +13,7 @@ import {
  * This prevents automatic language detection from overriding user choice.
  */
 export function LocalePreferenceTracker() {
-  const pathname = usePathname();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const previousLocaleRef = useRef<string | null>(null);
   const isInitializedRef = useRef(false);
 

@@ -44,6 +44,7 @@ export function SeoFaq({ locale }: SeoFaqProps) {
                   className="rounded-2xl border border-gray-200/70 dark:border-gray-800/70 bg-white/90 dark:bg-gray-900/80 overflow-hidden"
                 >
                   <button
+                    type="button"
                     onClick={() => toggle(index)}
                     className="w-full flex items-center justify-between p-6 text-left cursor-pointer"
                     aria-expanded={isOpen}

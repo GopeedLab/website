@@ -1,8 +1,7 @@
 "use client";
 
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import type { ExtensionSummary } from "@/db/schema";
@@ -127,7 +126,8 @@ export function ExtensionDetailClient({
           className="mb-10"
         >
           <Link
-            href={storeHref}
+            to={storeHref}
+            preload={false}
             className="inline-flex items-center gap-2 text-[14px] font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors duration-200 group"
           >
             <svg
@@ -163,11 +163,12 @@ export function ExtensionDetailClient({
             >
               <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-40 md:h-40 rounded-[20px] sm:rounded-[28px] md:rounded-[32px] bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 shadow-sm flex items-center justify-center p-3 md:p-4 relative overflow-hidden group">
                 {extension.icon && !iconError ? (
-                  <Image
+                  <img
                     src={extension.icon}
                     alt={displayTitle}
                     width={128}
                     height={128}
+                    decoding="async"
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                     onError={() => setIconError(true)}
                   />

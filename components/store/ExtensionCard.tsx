@@ -1,8 +1,7 @@
 "use client";
 
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import type { ExtensionSummary } from "@/db/schema";
 import { defaultLocale } from "@/lib/i18n";
@@ -29,10 +28,7 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
   const [copied, setCopied] = useState(false);
   const [installFailed, setInstallFailed] = useState(false);
 
-  const detailHref =
-    locale === defaultLocale
-      ? `/store/${encodeURIComponent(extension.id)}`
-      : `/${locale}/store/${encodeURIComponent(extension.id)}`;
+  const routeLang = locale === defaultLocale ? undefined : locale;
 
   const installUrl = extension.directory
     ? `${extension.repoUrl}#${extension.directory}`
@@ -117,19 +113,22 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
 
         <div className="relative z-20 flex flex-col h-full">
           <Link
-            href={detailHref}
-            prefetch={false}
+            to="/{-$lang}/store/$id"
+            params={{ lang: routeLang, id: extension.id }}
+            preload={false}
             className="flex flex-col flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
           >
             {/* Header */}
             <div className="flex items-start gap-4 mb-5">
               <div className="shrink-0 w-12 h-12 flex items-center justify-center">
                 {extension.icon && !iconError ? (
-                  <Image
+                  <img
                     src={extension.icon}
                     alt={displayTitle}
                     width={48}
                     height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain"
                     onError={() => setIconError(true)}
                   />

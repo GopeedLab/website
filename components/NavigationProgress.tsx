@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef } from "react";
 
 export function NavigationProgress() {
-  const pathname = usePathname();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const barRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevPathname = useRef(pathname);

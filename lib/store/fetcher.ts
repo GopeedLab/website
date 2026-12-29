@@ -216,20 +216,30 @@ async function findExtensionDirectories(
     return [null];
   }
 
-  // Step 2: scan top-level directories only (exclude submodules: they appear as
-  // type="file" with download_url=null in the GitHub Contents API response)
-  const dirs = rootEntries.filter((e) => e.type === "dir");
+  // Step 2: scan top-level directories only (exclude hidden dirs & submodules:
+  // submodules appear as type="file" with download_url=null in GitHub Contents API)
+  const dirs = rootEntries.filter(
+    (e) => e.type === "dir" && !e.name.startsWith("."),
+  );
 
   const results: Array<string | null> = [];
+  let cursor = 0;
   await Promise.all(
-    dirs.map(async (dir) => {
-      const has = await directoryHasManifest(
-        repo.full_name,
-        repo.default_branch,
-        dir.name,
-        token,
-      );
-      if (has) results.push(dir.name);
+    Array.from({ length: Math.min(3, dirs.length) }, async () => {
+      while (cursor < dirs.length) {
+        const dir = dirs[cursor++];
+        try {
+          const has = await directoryHasManifest(
+            repo.full_name,
+            repo.default_branch,
+            dir.name,
+            token,
+          );
+          if (has) results.push(dir.name);
+        } catch (err) {
+          console.warn(`Skipping subdir ${repo.full_name}/${dir.name}:`, err);
+        }
+      }
     }),
   );
 
@@ -271,10 +281,12 @@ async function syncExtension(
     existing.contentHash &&
     (!options.ai || existing.commitSha)
   ) {
-    await db
-      .update(extensions)
-      .set({ stars: repo.stargazers_count })
-      .where(eq(extensions.id, id));
+    if (existing.stars !== repo.stargazers_count) {
+      await db
+        .update(extensions)
+        .set({ stars: repo.stargazers_count })
+        .where(eq(extensions.id, id));
+    }
     if (options.ai) {
       const rows = await db
         .select({

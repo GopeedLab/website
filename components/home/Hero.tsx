@@ -5,7 +5,6 @@ import {
   ChevronDownIcon,
 } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useDownload } from "@/hooks/useDownload";
 import type { ReleaseAsset } from "@/lib/data";
@@ -182,8 +181,7 @@ export function Hero({ version, releaseAssets }: HeroProps) {
                     whileTap={{ scale: 0.95 }}
                     className="inline-flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                   >
-                    <Image
-                      unoptimized
+                    <img
                       src={browser.icon}
                       alt={browser.name}
                       width={20}
@@ -201,21 +199,17 @@ export function Hero({ version, releaseAssets }: HeroProps) {
             {/* Preview Image - Order 2 */}
             <div className="relative w-full lg:pl-6 xl:pl-8 lg:scale-[1.2] origin-center order-2">
               <div className="relative w-full aspect-[8/5] overflow-hidden rounded-lg border border-black/10 shadow-xl dark:border-white/15">
-                <Image
-                  unoptimized
+                <img
                   src={`${screenshotBase}-light.webp`}
                   alt={t("hero.previewAlt")}
-                  fill
                   fetchPriority="high"
-                  className="dark:hidden"
+                  className="absolute inset-0 w-full h-full dark:hidden"
                 />
-                <Image
-                  unoptimized
+                <img
                   src={`${screenshotBase}-dark.webp`}
                   alt={t("hero.previewAlt")}
-                  fill
                   fetchPriority="high"
-                  className="hidden dark:block"
+                  className="absolute inset-0 w-full h-full hidden dark:block"
                 />
               </div>
             </div>
@@ -287,8 +281,7 @@ export function Hero({ version, releaseAssets }: HeroProps) {
                     whileTap={{ scale: 0.95 }}
                     className="inline-flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                   >
-                    <Image
-                      unoptimized
+                    <img
                       src={browser.icon}
                       alt={browser.name}
                       width={20}

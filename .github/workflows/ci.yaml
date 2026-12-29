@@ -24,8 +24,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build (Next.js + opennext)
+      - name: Build (TanStack Start + Cloudflare Static Prerender)
         run: pnpm build:worker
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy to Cloudflare Workers
         run: pnpm cf:deploy

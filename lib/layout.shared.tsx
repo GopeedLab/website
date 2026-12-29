@@ -1,6 +1,5 @@
 import type { BaseLayoutProps, LayoutTab } from "fumadocs-ui/layouts/shared";
 import { BookOpen, SquareTerminal } from "lucide-react";
-import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
 import { getTranslation } from "@/lib/i18n/translations";
 import { localePrefix } from "@/lib/seo";
@@ -41,8 +40,7 @@ export function baseOptions(
     nav: {
       title: (
         <>
-          <Image
-            unoptimized
+          <img
             src="/images/logo.png"
             width={24}
             height={24}
