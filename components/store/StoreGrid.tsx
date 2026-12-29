@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import type { ExtensionSummary } from "@/db/schema";
 import { useLocale } from "@/lib/locale-context";
@@ -83,17 +82,10 @@ export function StoreGrid({ extensions }: StoreGridProps) {
               onClick={() => setSortKey(opt.key)}
               className={`relative px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-200 whitespace-nowrap ${
                 sortKey === opt.key
-                  ? "text-gray-900 dark:text-white"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                  ? "text-gray-900 dark:text-white bg-white dark:bg-white/10 shadow-sm border border-gray-100 dark:border-white/5"
+                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 border border-transparent"
               }`}
             >
-              {sortKey === opt.key && (
-                <motion.span
-                  layoutId="sort-pill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm border border-gray-100 dark:border-white/5"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.3 }}
-                />
-              )}
               <span className="relative z-10">{opt.label}</span>
             </button>
           ))}
@@ -108,54 +100,39 @@ export function StoreGrid({ extensions }: StoreGridProps) {
       </p>
 
       {/* Grid */}
-      <AnimatePresence mode="wait">
-        {filtered.length === 0 ? (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="flex flex-col items-center justify-center py-32 text-center"
-          >
-            {/* Minimal empty state */}
-            <div className="w-16 h-16 mb-6 rounded-2xl bg-gray-50 dark:bg-[#111111] border border-gray-100 dark:border-white/5 flex items-center justify-center">
-              <svg
-                className="w-6 h-6 text-gray-300 dark:text-gray-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-            <p className="text-[15px] text-gray-900 dark:text-white font-medium">
-              {search ? t("store.noResults") : t("store.empty")}
-            </p>
-            <p className="text-[14px] text-gray-500 dark:text-gray-400 mt-1 max-w-xs leading-relaxed">
-              {search ? t("store.noResultsDesc") : t("store.emptyDesc")}
-            </p>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="grid"
-            initial={false}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-          >
-            {filtered.map((ext, i) => (
-              <ExtensionCard key={ext.id} extension={ext} index={i} />
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-32 text-center">
+          {/* Minimal empty state */}
+          <div className="w-16 h-16 mb-6 rounded-2xl bg-gray-50 dark:bg-[#111111] border border-gray-100 dark:border-white/5 flex items-center justify-center">
+            <svg
+              className="w-6 h-6 text-gray-300 dark:text-gray-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          <p className="text-[15px] text-gray-900 dark:text-white font-medium">
+            {search ? t("store.noResults") : t("store.empty")}
+          </p>
+          <p className="text-[14px] text-gray-500 dark:text-gray-400 mt-1 max-w-xs leading-relaxed">
+            {search ? t("store.noResultsDesc") : t("store.emptyDesc")}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filtered.map((ext, i) => (
+            <ExtensionCard key={ext.id} extension={ext} index={i} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { docsClientLoader } from "@/components/docs/DocsClients";
+import { DocsPageView } from "@/components/docs/DocsPageView";
 import { docPageHead } from "@/components/docs/doc-head";
 import { loadDocsPage } from "./$";
 
@@ -9,6 +8,7 @@ export const Route = createFileRoute("/{-$lang}/docs/")({
     const data = await loadDocsPage({
       data: { lang: params.lang, slugs: [] },
     });
+    const { docsClientLoader } = await import("@/components/docs/DocsClients");
     await docsClientLoader.preload(data.path);
     return data;
   },
@@ -18,10 +18,5 @@ export const Route = createFileRoute("/{-$lang}/docs/")({
 
 function DocsIndexPage() {
   const data = Route.useLoaderData();
-  const Content = docsClientLoader.getComponent(data.path);
-  return (
-    <Suspense>
-      <Content {...data} />
-    </Suspense>
-  );
+  return <DocsPageView data={data} />;
 }

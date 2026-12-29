@@ -61,6 +61,20 @@ export async function handleApiOrSitemapRequest(
   env: CloudflareWorkerEnv,
   ctx: ExecutionContext,
 ): Promise<Response | null> {
+  if (request.method === "HEAD") {
+    const getReq = new Request(request.url, {
+      method: "GET",
+      headers: request.headers,
+    });
+    const res = await handleApiOrSitemapRequest(getReq, url, env, ctx);
+    if (!res) return null;
+    return new Response(null, {
+      status: res.status,
+      statusText: res.statusText,
+      headers: res.headers,
+    });
+  }
+
   const { pathname } = url;
   const method = request.method;
 
@@ -318,7 +332,10 @@ export async function handleApiOrSitemapRequest(
             },
           });
         } catch (error) {
-          console.error("Error fetching release:", error);
+          console.error(
+            "Error fetching release:",
+            error instanceof Error ? error.message : String(error),
+          );
           return jsonResponse(
             { error: "Failed to fetch release" },
             { status: 500 },
@@ -358,7 +375,10 @@ export async function handleApiOrSitemapRequest(
             },
           });
         } catch (error) {
-          console.error("Error fetching releases:", error);
+          console.error(
+            "Error fetching releases:",
+            error instanceof Error ? error.message : String(error),
+          );
           return jsonResponse(
             { error: "Failed to fetch releases" },
             { status: 500 },
@@ -395,7 +415,10 @@ export async function handleApiOrSitemapRequest(
             },
           );
         } catch (error) {
-          console.error("Error fetching repo info:", error);
+          console.error(
+            "Error fetching repo info:",
+            error instanceof Error ? error.message : String(error),
+          );
           return jsonResponse(
             { error: "Failed to fetch repository info" },
             { status: 500 },
@@ -460,7 +483,10 @@ export async function handleApiOrSitemapRequest(
             { status: 404 },
           );
         } catch (error) {
-          console.error("Error fetching release:", error);
+          console.error(
+            "Error fetching release:",
+            error instanceof Error ? error.message : String(error),
+          );
           return jsonResponse(
             { error: "Failed to fetch release" },
             { status: 500 },

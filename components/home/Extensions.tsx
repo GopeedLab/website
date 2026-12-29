@@ -1,6 +1,5 @@
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
-import { Link } from "@tanstack/react-router";
-import { defaultLocale, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { getTranslation } from "@/lib/i18n/translations";
 import { localePrefix } from "@/lib/seo";
 
@@ -8,7 +7,6 @@ export function Extensions({ locale }: { locale: Locale }) {
   const t = (key: string) => getTranslation(locale, key);
   const storeUrl = `${localePrefix(locale)}/store`;
   const docsUrl = `${localePrefix(locale)}/docs`;
-  const routeLang = locale === defaultLocale ? undefined : locale;
 
   const examples = [
     {
@@ -89,11 +87,9 @@ export function Extensions({ locale }: { locale: Locale }) {
           {/* Extension Examples */}
           <div className="grid lg:grid-cols-3 gap-8 mb-16">
             {examples.map((example) => (
-              <Link
+              <a
                 key={example.title}
-                to="/{-$lang}/store/$id"
-                params={{ lang: routeLang, id: example.id }}
-                preload={false}
+                href={`${storeUrl}/${encodeURIComponent(example.id)}`}
                 className="relative group h-full block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
               >
                 {/* Hover Glow Effect */}
@@ -127,7 +123,7 @@ export function Extensions({ locale }: { locale: Locale }) {
                     </p>
                   </div>
                 </div>
-              </Link>
+              </a>
             ))}
           </div>
 
