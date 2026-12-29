@@ -24,6 +24,7 @@ export const extensions = sqliteTable("extensions", {
   // Commit-based cache key
   commitSha: text("commit_sha"), // last commit SHA used when fetching, for cache busting
 
+  manifest: text("manifest", { mode: "json" }).$type<Record<string, unknown>>(),
   // Extension manifest fields (from manifest.json)
   name: text("name").notNull(),
   author: text("author").notNull().default(""),
@@ -78,6 +79,7 @@ export type NewExtension = typeof extensions.$inferInsert;
 // Keep the download client's existing public API representation unchanged.
 export const extensionPublicColumns = {
   id: extensions.id,
+  manifest: extensions.manifest,
   repoFullName: extensions.repoFullName,
   repoUrl: extensions.repoUrl,
   directory: extensions.directory,
@@ -97,8 +99,26 @@ export const extensionPublicColumns = {
   updatedAt: extensions.updatedAt,
 };
 
-// Shared by the summary API and the website cards. Do not select README here.
+// Shared by the summary API. Do not select README here.
 export const extensionSummaryColumns = {
+  id: extensions.id,
+  manifest: extensions.manifest,
+  repoFullName: extensions.repoFullName,
+  repoUrl: extensions.repoUrl,
+  directory: extensions.directory,
+  name: extensions.name,
+  author: extensions.author,
+  title: extensions.title,
+  description: extensions.description,
+  icon: extensions.icon,
+  version: extensions.version,
+  installCount: extensions.installCount,
+  stars: extensions.stars,
+  updatedAt: extensions.updatedAt,
+};
+
+// Lightweight subset for website Store SSR pages (omits manifest JSON & README).
+export const extensionCardColumns = {
   id: extensions.id,
   repoFullName: extensions.repoFullName,
   repoUrl: extensions.repoUrl,
@@ -118,6 +138,22 @@ export type ExtensionSummary = Pick<
   Extension,
   keyof typeof extensionSummaryColumns
 >;
+
+export type ExtensionCardSummary = Pick<
+  Extension,
+  keyof typeof extensionCardColumns
+>;
+
+export function toExtensionCardSummary(
+  extension: Extension,
+): ExtensionCardSummary {
+  return Object.fromEntries(
+    Object.keys(extensionCardColumns).map((key) => [
+      key,
+      extension[key as keyof ExtensionCardSummary],
+    ]),
+  ) as ExtensionCardSummary;
+}
 
 export function toExtensionSummary(extension: Extension): ExtensionSummary {
   return Object.fromEntries(

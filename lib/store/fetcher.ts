@@ -43,7 +43,7 @@ interface GitHubCommit {
   sha: string;
 }
 
-interface ExtensionManifest {
+interface ExtensionManifest extends Record<string, unknown> {
   name: string;
   author?: string;
   title?: string;
@@ -281,10 +281,13 @@ async function syncExtension(
     existing.contentHash &&
     (!options.ai || existing.commitSha)
   ) {
-    if (existing.stars !== repo.stargazers_count) {
+    const manifestChanged =
+      existing.manifest == null ||
+      JSON.stringify(existing.manifest) !== JSON.stringify(manifest);
+    if (existing.stars !== repo.stargazers_count || manifestChanged) {
       await db
         .update(extensions)
-        .set({ stars: repo.stargazers_count })
+        .set({ stars: repo.stargazers_count, manifest })
         .where(eq(extensions.id, id));
     }
     if (options.ai) {
@@ -359,6 +362,7 @@ async function syncExtension(
     readmes.find((r) => /^readme\.(md|markdown)$/i.test(r.filename)) ??
     readmes[0];
   const data: NewExtension = {
+    manifest,
     id,
     repoFullName: repo.full_name,
     repoUrl: repo.html_url,

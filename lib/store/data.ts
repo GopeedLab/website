@@ -1,8 +1,8 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import {
+  extensionCardColumns,
   extensionLocalizations,
-  extensionSummaryColumns,
   extensions,
 } from "@/db/schema";
 import { getCloudflareEnv } from "@/lib/cloudflare-env";
@@ -18,7 +18,7 @@ export async function getExtensionSummaries(locale: Locale, d1?: D1Database) {
   const db = await storeDb(d1);
   return db
     .select({
-      ...extensionSummaryColumns,
+      ...extensionCardColumns,
       title: sql<string>`coalesce(${extensionLocalizations.title}, ${extensions.title})`,
       description: sql<string>`coalesce(${extensionLocalizations.description}, ${extensions.description})`,
     })

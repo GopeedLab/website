@@ -187,6 +187,8 @@ export async function handleApiOrSitemapRequest(
   }
 
   // ── GET /api/extensions ────────────────────────────────────────────────
+  // Both legacy full and summary views include the public manifest object
+  // (null until the next store sync).
   if (pathname === "/api/extensions" && method === "GET") {
     try {
       const { page, limit, sort, order, q, view } = parseExtensionListParams(

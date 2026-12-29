@@ -11,7 +11,7 @@ export function extensionCachePolicy(request: Request) {
   const url = new URL(request.url);
   const key = new URL(url.origin);
   // Bump this namespace when the API representation changes.
-  key.pathname = `/__extension_response_cache/v1${url.pathname}`;
+  key.pathname = `/__extension_response_cache/v2${url.pathname}`;
 
   if (url.pathname === "/api/extensions") {
     const params = parseExtensionListParams(url.searchParams);

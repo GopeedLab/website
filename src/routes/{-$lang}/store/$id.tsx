@@ -7,7 +7,7 @@ import {
   type ExtensionDetailTranslations,
 } from "@/components/store/ExtensionDetailClient";
 import { renderReadmeHtml } from "@/components/store/ReadmeRenderer";
-import { toExtensionSummary } from "@/db/schema";
+import { toExtensionCardSummary } from "@/db/schema";
 import type { AppData } from "@/lib/data";
 import { i18n } from "@/lib/i18n";
 import { getTranslation } from "@/lib/i18n/translations";
@@ -86,7 +86,7 @@ const loadStoreDetail = createServerFn({ method: "GET" })
     return {
       id: data.id,
       locale: data.locale,
-      summary: toExtensionSummary(extension),
+      summary: toExtensionCardSummary(extension),
       seoTitle: extension.seoTitle,
       seoDescription: extension.seoDescription,
       metaTitle: seoTitle,
