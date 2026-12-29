@@ -1,7 +1,5 @@
 "use client";
 
-import { Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import type { ExtensionSummary } from "@/db/schema";
 import { defaultLocale } from "@/lib/i18n";
@@ -21,14 +19,17 @@ function buildGopeedInstallUrl(
   return `gopeed:///extension?params=${params}`;
 }
 
-export function ExtensionCard({ extension, index }: ExtensionCardProps) {
+export function ExtensionCard({ extension }: ExtensionCardProps) {
   const { t, locale } = useLocale();
   const [installing, setInstalling] = useState(false);
   const [iconError, setIconError] = useState(false);
   const [copied, setCopied] = useState(false);
   const [installFailed, setInstallFailed] = useState(false);
 
-  const routeLang = locale === defaultLocale ? undefined : locale;
+  const detailHref =
+    locale === defaultLocale
+      ? `/store/${encodeURIComponent(extension.id)}`
+      : `/${locale}/store/${encodeURIComponent(extension.id)}`;
 
   const installUrl = extension.directory
     ? `${extension.repoUrl}#${extension.directory}`
@@ -91,16 +92,7 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
     : extension.repoUrl;
 
   return (
-    <motion.div
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.5,
-        delay: index * 0.05,
-        ease: [0.21, 0.47, 0.32, 0.98],
-      }}
-      className="group relative h-full flex flex-col"
-    >
+    <div className="group relative h-full flex flex-col">
       {/* Hover Glow Effect */}
       <div className="absolute -inset-0.5 bg-linear-to-br from-primary-500/30 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-500" />
 
@@ -112,10 +104,8 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
         <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl group-hover:bg-primary-500/20 transition-colors duration-500 z-0 pointer-events-none" />
 
         <div className="relative z-20 flex flex-col h-full">
-          <Link
-            to="/{-$lang}/store/$id"
-            params={{ lang: routeLang, id: extension.id }}
-            preload={false}
+          <a
+            href={detailHref}
             className="flex flex-col flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
           >
             {/* Header */}
@@ -170,7 +160,7 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
             <p className="text-[14px] text-gray-600 dark:text-gray-400 flex-1 line-clamp-2 mb-6 leading-relaxed">
               {extension.description || "—"}
             </p>
-          </Link>
+          </a>
 
           {/* Footer: Stats & Actions */}
           <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100 dark:border-white/5 group-hover:border-primary-500/20 transition-colors duration-300">
@@ -209,13 +199,12 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
             {/* Actions */}
             <div className="flex items-center gap-2">
               {/* Install — Icon Only */}
-              <motion.button
+              <button
                 type="button"
                 onClick={handleInstall}
                 disabled={installing}
-                whileTap={{ scale: 0.98 }}
                 title={t("store.install") || "Install"}
-                className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-500 hover:bg-primary-600 text-white shadow-md shadow-primary-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-500 hover:bg-primary-600 active:scale-[0.98] text-white shadow-md shadow-primary-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {installing ? (
                   <svg
@@ -254,15 +243,14 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
                     />
                   </svg>
                 )}
-              </motion.button>
+              </button>
 
               {/* Copy URL — Icon Only */}
-              <motion.button
+              <button
                 type="button"
                 onClick={handleCopy}
-                whileTap={{ scale: 0.98 }}
                 title={copied ? t("store.copied") : t("store.copyUrl")}
-                className="flex items-center justify-center w-10 h-10 rounded-xl text-gray-600 dark:text-gray-400 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 transition-colors duration-200"
+                className="flex items-center justify-center w-10 h-10 rounded-xl text-gray-600 dark:text-gray-400 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 active:scale-[0.98] transition-all duration-200"
               >
                 {copied ? (
                   <svg
@@ -295,7 +283,7 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
                     />
                   </svg>
                 )}
-              </motion.button>
+              </button>
 
               {/* GitHub — Icon Only */}
               <a
@@ -346,6 +334,6 @@ export function ExtensionCard({ extension, index }: ExtensionCardProps) {
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { DocsBody } from "fumadocs-ui/layouts/docs/page";
 import { Footer } from "@/components/home/Footer";
 import { Navbar } from "@/components/home/Navbar";
 import {
@@ -123,10 +122,10 @@ function ExtensionDetailPage() {
     data.locale === i18n.defaultLanguage ? "/store" : `/${data.locale}/store`;
 
   const readmeNode = data.readmeHtml ? (
-    <DocsBody>
+    <div className="prose flex-1">
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Sanitized Markdown HTML generated server-side. */}
       <div dangerouslySetInnerHTML={{ __html: data.readmeHtml }} />
-    </DocsBody>
+    </div>
   ) : null;
 
   return (

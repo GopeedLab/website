@@ -1,7 +1,7 @@
 /**
  * Cache utilities compatible with Cloudflare Workers.
- * Uses Cloudflare edge fetch caching + optional GitHub token authentication
- * to avoid hitting the anonymous 60 req/hr rate limit.
+ * Uses optional GitHub token authentication (5,000 req/hr) with automatic
+ * fallback to unauthenticated edge-cached requests on 401/403 token errors.
  */
 
 const GITHUB_API = "https://api.github.com";
@@ -30,16 +30,41 @@ export interface GitHubRepo {
 }
 
 async function cachedFetch<T>(url: string, githubToken?: string): Promise<T> {
-  const headers: Record<string, string> = {
+  const baseHeaders: Record<string, string> = {
     Accept: "application/vnd.github.v3+json",
-    "User-Agent": "Gopeed-Website",
+    "User-Agent": "Gopeed-Website/1.0",
   };
-  if (githubToken?.trim()) {
-    headers.Authorization = `Bearer ${githubToken.trim()}`;
+  const token = githubToken?.trim();
+
+  if (token) {
+    const authRes = await fetch(url, {
+      headers: {
+        ...baseHeaders,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (authRes.ok) {
+      return (await authRes.json()) as T;
+    }
+    const remaining = authRes.headers.get("x-ratelimit-remaining");
+    const authErrText = (await authRes.text().catch(() => "")).slice(0, 200);
+    // Fallback to public unauthenticated fetch when token lacks org/repo access or expired
+    if (
+      authRes.status === 401 ||
+      (authRes.status === 403 && remaining !== "0")
+    ) {
+      console.warn(
+        `GitHub auth fetch ${authRes.status} for ${url} (remaining=${remaining}): ${authErrText}; retrying unauthenticated`,
+      );
+    } else {
+      throw new Error(
+        `GitHub API error: ${authRes.status} (remaining=${remaining}) ${authErrText}`,
+      );
+    }
   }
 
   const response = await fetch(url, {
-    headers,
+    headers: baseHeaders,
     cf: {
       cacheTtl: CACHE_TTL,
       cacheEverything: true,
@@ -47,7 +72,11 @@ async function cachedFetch<T>(url: string, githubToken?: string): Promise<T> {
   } as RequestInit);
 
   if (!response.ok) {
-    throw new Error(`GitHub API error: ${response.status}`);
+    const remaining = response.headers.get("x-ratelimit-remaining");
+    const errText = (await response.text().catch(() => "")).slice(0, 200);
+    throw new Error(
+      `GitHub API error: ${response.status} (remaining=${remaining}) ${errText}`,
+    );
   }
 
   return (await response.json()) as T;

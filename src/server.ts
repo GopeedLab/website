@@ -5,7 +5,10 @@ import { i18n } from "@/lib/i18n";
 import type { ExtensionAi } from "@/lib/store/content";
 import { runScheduledExtensionSync } from "@/lib/store/cron";
 import { withExtensionResponseCache } from "@/lib/store/response-cache";
+import staticPagesJson from "@/src/generated/static-pages.json";
 import { handleApiOrSitemapRequest, withEdgeCache } from "./api-handler";
+
+const STATIC_PAGE_SET = new Set<string>(staticPagesJson as string[]);
 
 function normalizeLocaleSegment(segment: string | undefined) {
   if (!segment) return undefined;
@@ -106,16 +109,14 @@ function handleEdgeRedirects(url: URL): Response | null {
 
 /**
  * Determine if a dynamic (non-static-asset) path belongs to a real app route.
- * Rejects bot vulnerability probes (.git, wp-content, *.php, etc.) in ~0.05ms
- * instead of invoking React SSR (~34ms per 404 previously).
+ * Rejects bot vulnerability probes (.git, wp-content, *.php) AND non-existent
+ * static subpaths (e.g. /docs/apple-touch-icon.png) in ~0.05ms instead of
+ * invoking TanStack Start SSR (~53-84ms previously).
  */
 function isValidAppPath(pathname: string): boolean {
   if (pathname.startsWith("/_serverFn")) return true;
   const trimmed = pathname.replace(/\/+$/, "") || "/";
-  if (trimmed === "/" || /^\/(zh|zh-TW|ru)$/.test(trimmed)) return true;
-  if (/^(?:\/(zh|zh-TW|ru))?\/(docs|api-reference)(\/.*)?$/.test(trimmed)) {
-    return true;
-  }
+  if (STATIC_PAGE_SET.has(trimmed)) return true;
   if (/^(?:\/(zh|zh-TW|ru))?\/store(\/[^/]+)?$/.test(trimmed)) {
     return true;
   }

@@ -1,7 +1,5 @@
 "use client";
 
-import { Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import type { ExtensionSummary } from "@/db/schema";
@@ -119,15 +117,9 @@ export function ExtensionDetailClient({
     <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-16 pt-28 pb-24 lg:pt-36">
       <div className="max-w-6xl mx-auto">
         {/* Back link */}
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-          className="mb-10"
-        >
-          <Link
-            to={storeHref}
-            preload={false}
+        <div className="mb-10">
+          <a
+            href={storeHref}
             className="inline-flex items-center gap-2 text-[14px] font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors duration-200 group"
           >
             <svg
@@ -145,8 +137,8 @@ export function ExtensionDetailClient({
               />
             </svg>
             {t.back}
-          </Link>
-        </motion.div>
+          </a>
+        </div>
 
         {/* Hero Section */}
         <div className="flex flex-col md:flex-row gap-6 md:gap-12 items-start mb-10 md:mb-16 relative w-full">
@@ -155,12 +147,7 @@ export function ExtensionDetailClient({
 
           {/* Icon & Mobile Title Wrapper */}
           <div className="flex flex-row items-center md:items-start gap-4 md:gap-0 w-full md:w-auto relative z-10 shrink-0">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="shrink-0 relative z-10"
-            >
+            <div className="shrink-0 relative z-10">
               <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-40 md:h-40 rounded-[20px] sm:rounded-[28px] md:rounded-[32px] bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 shadow-sm flex items-center justify-center p-3 md:p-4 relative overflow-hidden group">
                 {extension.icon && !iconError ? (
                   <img
@@ -190,15 +177,10 @@ export function ExtensionDetailClient({
                 )}
                 <div className="absolute inset-0 border border-black/5 dark:border-white/5 rounded-[20px] sm:rounded-[28px] md:rounded-[32px] pointer-events-none" />
               </div>
-            </motion.div>
+            </div>
 
             {/* Mobile Title */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="flex-1 min-w-0 md:hidden"
-            >
+            <div className="flex-1 min-w-0 md:hidden">
               <div className="flex flex-col gap-1.5">
                 <h1 className="text-[20px] sm:text-[24px] font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight line-clamp-2">
                   {displayTitle}
@@ -207,15 +189,10 @@ export function ExtensionDetailClient({
                   v{extension.version}
                 </span>
               </div>
-            </motion.div>
+            </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex-1 min-w-0 md:pt-2 relative z-10 w-full"
-          >
+          <div className="flex-1 min-w-0 md:pt-2 relative z-10 w-full">
             {/* Desktop Title */}
             <div className="hidden md:flex flex-wrap items-center gap-4 mb-4">
               <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
@@ -287,12 +264,11 @@ export function ExtensionDetailClient({
             )}
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
-              <motion.button
+              <button
                 type="button"
                 onClick={handleInstall}
                 disabled={installing}
-                whileTap={{ scale: 0.98 }}
-                className="h-12 w-full sm:w-auto px-8 rounded-2xl bg-primary-500 hover:bg-primary-600 text-white font-semibold text-[15px] shadow-lg shadow-primary-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-12 w-full sm:w-auto px-8 rounded-2xl bg-primary-500 hover:bg-primary-600 active:scale-[0.98] text-white font-semibold text-[15px] shadow-lg shadow-primary-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {installing ? (
                   <svg
@@ -332,13 +308,12 @@ export function ExtensionDetailClient({
                   </svg>
                 )}
                 {t.install}
-              </motion.button>
+              </button>
 
-              <motion.button
+              <button
                 type="button"
                 onClick={handleCopy}
-                whileTap={{ scale: 0.98 }}
-                className="h-12 w-full sm:w-auto px-6 rounded-2xl bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 font-medium text-[15px] border border-gray-200 dark:border-white/10 transition-all flex items-center justify-center gap-2"
+                className="h-12 w-full sm:w-auto px-6 rounded-2xl bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 active:scale-[0.98] text-gray-700 dark:text-gray-200 font-medium text-[15px] border border-gray-200 dark:border-white/10 transition-all flex items-center justify-center gap-2"
               >
                 {copied ? (
                   <svg
@@ -372,14 +347,13 @@ export function ExtensionDetailClient({
                   </svg>
                 )}
                 {copied ? t.copied : t.copyUrl}
-              </motion.button>
+              </button>
 
-              <motion.a
+              <a
                 href={sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileTap={{ scale: 0.98 }}
-                className="h-12 w-full sm:w-auto px-6 rounded-2xl bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 font-medium text-[15px] border border-gray-200 dark:border-white/10 transition-all flex items-center justify-center gap-2"
+                className="h-12 w-full sm:w-auto px-6 rounded-2xl bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 active:scale-[0.98] text-gray-700 dark:text-gray-200 font-medium text-[15px] border border-gray-200 dark:border-white/10 transition-all flex items-center justify-center gap-2"
               >
                 <svg
                   aria-hidden="true"
@@ -394,15 +368,11 @@ export function ExtensionDetailClient({
                   />
                 </svg>
                 {t.viewSource}
-              </motion.a>
+              </a>
             </div>
 
             {installFailed && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 px-4 py-3 mt-4 max-w-fit"
-              >
+              <div className="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 px-4 py-3 mt-4 max-w-fit">
                 <svg
                   aria-hidden="true"
                   className="w-5 h-5 text-amber-500 shrink-0 mt-0.5"
@@ -420,16 +390,12 @@ export function ExtensionDetailClient({
                 <p className="text-[13px] text-amber-800 dark:text-amber-400 font-medium leading-relaxed">
                   {t.installFailed}
                 </p>
-              </motion.div>
+              </div>
             )}
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
+        <div>
           {(seoTitle || seoDescription) && (
             <section
               aria-labelledby="extension-summary"
@@ -496,7 +462,7 @@ export function ExtensionDetailClient({
               )}
             </div>
           </section>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

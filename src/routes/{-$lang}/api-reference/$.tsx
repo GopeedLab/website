@@ -1,8 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { Suspense } from "react";
 import { serializeDocPage } from "@/components/docs/ContentPage";
-import { apiReferenceClientLoader } from "@/components/docs/DocsClients";
+import { ApiReferencePageView } from "@/components/docs/DocsPageView";
 import { docPageHead } from "@/components/docs/doc-head";
 import { resolveLocale } from "@/lib/seo";
 import { apiReferenceSource } from "@/lib/source";
@@ -25,6 +24,9 @@ export const Route = createFileRoute("/{-$lang}/api-reference/$")({
   loader: async ({ params }) => {
     const slugs = params._splat ? params._splat.split("/").filter(Boolean) : [];
     const data = await loadApiRefPage({ data: { lang: params.lang, slugs } });
+    const { apiReferenceClientLoader } = await import(
+      "@/components/docs/DocsClients"
+    );
     await apiReferenceClientLoader.preload(data.path);
     return data;
   },
@@ -34,10 +36,5 @@ export const Route = createFileRoute("/{-$lang}/api-reference/$")({
 
 function ApiRefCatchAllPage() {
   const data = Route.useLoaderData();
-  const Content = apiReferenceClientLoader.getComponent(data.path);
-  return (
-    <Suspense>
-      <Content {...data} />
-    </Suspense>
-  );
+  return <ApiReferencePageView data={data} />;
 }
