@@ -99,10 +99,27 @@ export const extensionPublicColumns = {
   updatedAt: extensions.updatedAt,
 };
 
-// Shared by the summary API and the website cards. Do not select README here.
+// Shared by the summary API. Do not select README here.
 export const extensionSummaryColumns = {
   id: extensions.id,
   manifest: extensions.manifest,
+  repoFullName: extensions.repoFullName,
+  repoUrl: extensions.repoUrl,
+  directory: extensions.directory,
+  name: extensions.name,
+  author: extensions.author,
+  title: extensions.title,
+  description: extensions.description,
+  icon: extensions.icon,
+  version: extensions.version,
+  installCount: extensions.installCount,
+  stars: extensions.stars,
+  updatedAt: extensions.updatedAt,
+};
+
+// Lightweight subset for website Store SSR pages (omits manifest JSON & README).
+export const extensionCardColumns = {
+  id: extensions.id,
   repoFullName: extensions.repoFullName,
   repoUrl: extensions.repoUrl,
   directory: extensions.directory,
@@ -121,6 +138,22 @@ export type ExtensionSummary = Pick<
   Extension,
   keyof typeof extensionSummaryColumns
 >;
+
+export type ExtensionCardSummary = Pick<
+  Extension,
+  keyof typeof extensionCardColumns
+>;
+
+export function toExtensionCardSummary(
+  extension: Extension,
+): ExtensionCardSummary {
+  return Object.fromEntries(
+    Object.keys(extensionCardColumns).map((key) => [
+      key,
+      extension[key as keyof ExtensionCardSummary],
+    ]),
+  ) as ExtensionCardSummary;
+}
 
 export function toExtensionSummary(extension: Extension): ExtensionSummary {
   return Object.fromEntries(

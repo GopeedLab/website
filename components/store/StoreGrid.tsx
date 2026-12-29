@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ExtensionSummary } from "@/db/schema";
+import type { ExtensionCardSummary } from "@/db/schema";
 import { useLocale } from "@/lib/locale-context";
 import { ExtensionCard } from "./ExtensionCard";
 
 type SortKey = "installs" | "stars" | "updated";
 
 interface StoreGridProps {
-  extensions: ExtensionSummary[];
+  extensions: ExtensionCardSummary[];
 }
 
 export function StoreGrid({ extensions }: StoreGridProps) {

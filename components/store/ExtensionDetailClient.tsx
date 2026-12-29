@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
-import type { ExtensionSummary } from "@/db/schema";
+import type { ExtensionCardSummary } from "@/db/schema";
 
 export interface ExtensionDetailTranslations {
   back: string;
@@ -21,7 +21,7 @@ export interface ExtensionDetailTranslations {
 }
 
 interface ExtensionDetailClientProps {
-  extension: ExtensionSummary;
+  extension: ExtensionCardSummary;
   seoTitle: string | null;
   seoDescription: string | null;
   storeHref: string;

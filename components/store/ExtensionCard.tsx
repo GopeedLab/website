@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { ExtensionSummary } from "@/db/schema";
+import type { ExtensionCardSummary } from "@/db/schema";
 import { defaultLocale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale-context";
 
 interface ExtensionCardProps {
-  extension: ExtensionSummary;
+  extension: ExtensionCardSummary;
   index: number;
 }
 
