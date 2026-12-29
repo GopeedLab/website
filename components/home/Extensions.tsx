@@ -1,7 +1,6 @@
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
-import Image from "next/image";
-import Link from "next/link";
-import type { Locale } from "@/lib/i18n";
+import { Link } from "@tanstack/react-router";
+import { defaultLocale, type Locale } from "@/lib/i18n";
 import { getTranslation } from "@/lib/i18n/translations";
 import { localePrefix } from "@/lib/seo";
 
@@ -9,6 +8,7 @@ export function Extensions({ locale }: { locale: Locale }) {
   const t = (key: string) => getTranslation(locale, key);
   const storeUrl = `${localePrefix(locale)}/store`;
   const docsUrl = `${localePrefix(locale)}/docs`;
+  const routeLang = locale === defaultLocale ? undefined : locale;
 
   const examples = [
     {
@@ -91,8 +91,9 @@ export function Extensions({ locale }: { locale: Locale }) {
             {examples.map((example) => (
               <Link
                 key={example.title}
-                href={`${storeUrl}/${encodeURIComponent(example.id)}`}
-                prefetch={false}
+                to="/{-$lang}/store/$id"
+                params={{ lang: routeLang, id: example.id }}
+                preload={false}
                 className="relative group h-full block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
               >
                 {/* Hover Glow Effect */}
@@ -109,13 +110,12 @@ export function Extensions({ locale }: { locale: Locale }) {
                   <div className="absolute inset-0 bg-gradient-grid bg-[length:20px_20px] opacity-0 group-hover:opacity-5 dark:group-hover:opacity-10 transition-opacity duration-500 z-10 pointer-events-none" />
 
                   <div className="relative h-48 z-10">
-                    <Image
-                      unoptimized
+                    <img
                       src={example.image}
                       alt={example.title}
-                      fill
-                      sizes="(min-width: 1024px) 33vw, 100vw"
-                      className="object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover"
                     />
                   </div>
                   <div className="p-6 flex flex-col flex-grow relative z-10">

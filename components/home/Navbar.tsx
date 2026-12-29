@@ -10,9 +10,8 @@ import {
   TagIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { type ReactNode, useEffect, useState } from "react";
 import { FaGithub as Github } from "react-icons/fa6";
@@ -210,7 +209,12 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
       );
     }
     return (
-      <Link href={item.href} className={className} onClick={onClick}>
+      <Link
+        to={item.href}
+        preload={false}
+        className={className}
+        onClick={onClick}
+      >
         {t(item.labelKey)}
       </Link>
     );
@@ -290,10 +294,8 @@ export function Navbar({ version = "", stars = "" }: NavbarProps) {
             >
               <div className="relative w-7 h-7 md:w-8 md:h-8">
                 <div className="absolute inset-0 bg-primary-500 rounded-lg blur-[8px] opacity-40" />
-                <Image
-                  unoptimized
+                <img
                   src="/images/logo.png"
-                  fill
                   alt="Logo"
                   className="absolute inset-0 w-full h-full object-cover rounded-lg"
                 />

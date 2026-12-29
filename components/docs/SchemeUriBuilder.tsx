@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { SchemeUriBlock } from "./SchemeUriBlock";
 
 type SchemePath = "create" | "extension";
@@ -53,6 +53,7 @@ export function SchemeUriBuilder() {
       <div className="flex border-b border-fd-border">
         {(["create", "extension"] as const).map((p) => (
           <button
+            type="button"
             key={p}
             onClick={() => setPath(p)}
             className={`flex-1 px-4 py-3 text-sm font-medium transition-colors cursor-pointer ${
@@ -70,10 +71,14 @@ export function SchemeUriBuilder() {
       <div className="p-4 space-y-3">
         {path === "create" ? (
           <div>
-            <label className="block text-sm font-medium text-fd-foreground mb-1">
+            <label
+              htmlFor="schemeCreateUrl"
+              className="block text-sm font-medium text-fd-foreground mb-1"
+            >
               下载链接
             </label>
             <input
+              id="schemeCreateUrl"
               type="text"
               value={createUrl}
               onChange={(e) => setCreateUrl(e.target.value)}
@@ -84,10 +89,14 @@ export function SchemeUriBuilder() {
         ) : (
           <>
             <div>
-              <label className="block text-sm font-medium text-fd-foreground mb-1">
+              <label
+                htmlFor="schemeExtUrl"
+                className="block text-sm font-medium text-fd-foreground mb-1"
+              >
                 扩展地址
               </label>
               <input
+                id="schemeExtUrl"
                 type="text"
                 value={extUrl}
                 onChange={(e) => setExtUrl(e.target.value)}
@@ -113,9 +122,9 @@ export function SchemeUriBuilder() {
 
       {/* Params preview */}
       <div className="px-4 pb-3">
-        <label className="block text-xs font-medium text-fd-muted-foreground mb-1">
+        <div className="block text-xs font-medium text-fd-muted-foreground mb-1">
           params 解码内容
-        </label>
+        </div>
         <pre className="text-xs bg-fd-secondary rounded-lg p-3 overflow-x-auto text-fd-muted-foreground">
           {paramJson}
         </pre>
@@ -123,9 +132,9 @@ export function SchemeUriBuilder() {
 
       {/* Generated URI */}
       <div className="px-4 pb-4">
-        <label className="block text-xs font-medium text-fd-muted-foreground mb-1">
+        <div className="block text-xs font-medium text-fd-muted-foreground mb-1">
           生成的 URI
-        </label>
+        </div>
         <div className="[&_figure]:my-0">
           <SchemeUriBlock uri={generatedUri} />
         </div>
