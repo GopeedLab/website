@@ -21,9 +21,8 @@ export default defineConfig({
         headSamplingRate: 1,
       },
       traces: {
-        enabled: true,
-        persist: true,
-        headSamplingRate: 0.2,
+        enabled: false,
+        persist: false,
       },
     },
     triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
